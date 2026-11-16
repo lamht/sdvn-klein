@@ -1,0 +1,148 @@
+
+---
+job: "extension"
+config:
+  name: "flux2_klein_9b_lora_rank32_batch2_fast"
+
+  process:
+    - type: "diffusion_trainer"
+      training_folder: "/content/SDVN-training-colab-flux/ai-toolkit/output"
+      sqlite_db_path: "./aitk_db.db"
+      device: "cuda"
+      trigger_word: "Pussfix"
+      performance_log_every: 10
+
+      network:
+        type: "lora"
+        linear: 32
+        linear_alpha: 32
+        conv: 0
+        conv_alpha: 0
+        lokr_full_rank: true
+        lokr_factor: -1
+        network_kwargs:
+          ignore_if_contains: []
+
+      save:
+        dtype: "bf16"
+        save_every: 200
+        max_step_saves_to_keep: 4
+        save_format: "diffusers"
+        push_to_hub: false
+
+      datasets:
+        - folder_path: "/content/SDVN-training-colab-flux/ai-toolkit/datasets/1"
+          mask_path: null
+          mask_min_value: 0.1
+          default_caption: "Pussfix"
+          caption_ext: "txt"
+          caption_dropout_rate: 0.05
+          cache_latents_to_disk: true
+          is_reg: false
+          network_weight: 1
+
+          resolution:
+            - 1024
+
+          controls: []
+          shrink_video_to_frames: true
+          num_frames: 1
+          flip_x: false
+          flip_y: false
+          num_repeats: 1
+
+          control_path_1: null
+          control_path_2: null
+          control_path_3: null
+
+      train:
+        batch_size: 4
+        bypass_guidance_embedding: false
+        steps: 2000
+        gradient_accumulation: 1
+
+        train_unet: true
+        train_text_encoder: false
+
+        gradient_checkpointing: false
+
+        noise_scheduler: "flowmatch"
+        optimizer: "adamw8bit"
+        timestep_type: "weighted"
+        content_or_style: "balanced"
+
+        optimizer_params:
+          weight_decay: 0.0001
+
+        unload_text_encoder: false
+        cache_text_embeddings: true
+
+        lr: 0.0001
+
+        ema_config:
+          use_ema: false
+          ema_decay: 0.99
+
+        skip_first_sample: false
+        force_first_sample: false
+        disable_sampling: false
+
+        dtype: "bf16"
+
+        diff_output_preservation: false
+        diff_output_preservation_multiplier: 1
+        diff_output_preservation_class: "person"
+
+        switch_boundary_every: 1
+        loss_type: "mse"
+
+      logging:
+        log_every: 1
+        use_ui_logger: true
+
+      model:
+        name_or_path: "black-forest-labs/FLUX.2-klein-base-9B"
+
+        quantize: true
+        qtype: "qfloat8"
+
+        quantize_te: true
+        qtype_te: "qfloat8"
+
+        arch: "flux2_klein_9b"
+
+        low_vram: false
+
+        model_kwargs:
+          match_target_res: false
+
+        compile: false
+
+        layer_offloading: false
+        layer_offloading_text_encoder_percent: 1.0
+        layer_offloading_transformer_percent: 1.0
+
+      sample:
+        sampler: "flowmatch"
+        sample_every: 200
+        sample_start_step: 0
+
+        width: 1024
+        height: 1024
+
+        samples:
+          - prompt: "Pussfix, highly detailed professional portrait photography, natural skin texture, realistic eyes, detailed hair, realistic lighting, sharp focus, 85mm lens"
+          - prompt: "Pussfix, full body photograph, highly detailed clothing, realistic fabric texture, natural body proportions, professional studio photography, sharp details"
+          - prompt: "Pussfix, cinematic photography, highly detailed face, natural skin texture, soft directional lighting, realistic colors, professional color grading"
+
+        neg: ""
+        seed: 42
+        walk_seed: false
+        guidance_scale: 4.0
+        sample_steps: 30
+        num_frames: 1
+        fps: 1
+
+meta:
+  name: "[name]"
+  version: "1.0"
